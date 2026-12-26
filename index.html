@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#14171a" />
+  <title>The Last Beneficiary</title>
+  <style>
+    :root {
+      --bg: #121518;
+      --bg-soft: #1b2025;
+      --card: #22282f;
+      --card-2: #2b333c;
+      --ink: #f2ece1;
+      --muted: #b6b1a6;
+      --gold: #d9a45b;
+      --gold-soft: rgba(217, 164, 91, 0.16);
+      --sage: #6c9a8b;
+      --sage-soft: rgba(108, 154, 139, 0.18);
+      --danger: #cf5c4f;
+      --ok: #5da875;
+      --border: rgba(242, 236, 225, 0.13);
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #2b2720 0%, var(--bg) 68%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(92px + var(--safe-bottom));
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(18, 21, 24, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 14px 8px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      min-height: 48px;
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #e7be7c, #9e6e2e);
+      color: #16181a;
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(217, 164, 91, 0.3);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .icon-btn {
+      min-height: 48px;
+      min-width: 48px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn:active { transform: scale(0.97); }
+
+    .progress-wrap {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), #f0d39e);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .main {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .start-shell {
+      min-height: calc(100dvh - 110px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      background: linear-gradient(160deg, #28241e 0%, #161a1e 100%);
+      border: 1px solid rgba(217, 164, 91, 0.35);
+      border-radius: 22px;
+      padding: 24px 18px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .start-title {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--gold-soft);
+      color: #f0cfa0;
+      border: 1px solid rgba(217, 164, 91, 0.38);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h2 { font-size: 1.2rem; margin-bottom: 6px; line-height: 1.3; }
+    h3 { font-size: 1.02rem; margin-bottom: 6px; }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.91rem;
+      line-height: 1.5;
+    }
+
+    .story-copy {
+      font-size: 0.97rem;
+      line-height: 1.65;
+      color: #f2ece1;
+      margin-top: 10px;
+    }
+
+    .quote-box {
+      border-left: 3px solid var(--gold);
+      background: rgba(217, 164, 91, 0.08);
+      padding: 11px 13px;
+      border-radius: 0 12px 12px 0;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      line-height: 1.52;
+      color: #f6e7cb;
+      font-style: italic;
+    }
+
+    .scene-frame {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(242, 236, 225, 0.16);
+      background: #14171a;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    }
+
+    .scene-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .chapter-stepper {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chapter-stepper::-webkit-scrollbar { display: none; }
+
+    .step-chip {
+      min-height: 48px;
+      flex-shrink: 0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .step-chip.active {
+      background: var(--gold);
+      color: #16181a;
+      border-color: transparent;
+    }
+    .step-chip.done {
+      border-color: rgba(93, 168, 117, 0.55);
+      color: #a3dfb6;
+    }
+    .step-chip.locked {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      min-height: 48px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--gold);
+      color: #16181a;
+      border-color: transparent;
+    }
+    .btn-sage {
+      background: var(--sage);
+      color: #101916;
+      border-color: transparent;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-sm {
+      min-height: 48px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+    }
+
+    .choice-card {
+      background: var(--bg-soft);
+      border: 1px solid rgba(217, 164, 91, 0.35);
+      border-radius: 14px;
+      padding: 13px;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      min-height: 48px;
+      width: 100%;
+      text-align: left;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .choice-btn.picked {
+      border-color: var(--ok);
+      background: rgba(93, 168, 117, 0.16);
+      color: #c6f0d3;
+    }
+
+    .hotspot-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .hotspot-btn {
+      min-height: 48px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(217, 164, 91, 0.45);
+      background: rgba(217, 164, 91, 0.14);
+      color: #f3d7aa;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hotspot-btn.found {
+      border-color: rgba(93, 168, 117, 0.55);
+      background: rgba(93, 168, 117, 0.16);
+      color: #a9e2ba;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .tile {
+      min-height: 48px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .art-box {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #14171a;
+      border: 1px solid var(--border);
+    }
+    .art-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+    .tag.ok { background: rgba(93, 168, 117, 0.22); color: #a9e2ba; }
+    .tag.warn { background: rgba(217, 164, 91, 0.22); color: #f0cfa0; }
+
+    .clue-row {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .clue-row.found { border-color: rgba(93, 168, 117, 0.45); }
+    .clue-head { display: flex; gap: 12px; align-items: center; }
+    .clue-thumb { width: 82px; flex-shrink: 0; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+    .field select, .field textarea {
+      min-height: 48px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    .notes-textarea {
+      min-height: 140px !important;
+      background: #14181c !important;
+      border: 1px solid rgba(217, 164, 91, 0.35) !important;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .notes-textarea:focus {
+      border-color: var(--gold) !important;
+      box-shadow: 0 0 0 2px rgba(217, 164, 91, 0.22);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(86px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #0f1214;
+      color: var(--ink);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: rgba(18, 21, 24, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+      gap: 6px;
+    }
+
+    .nav-btn {
+      min-height: 48px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: #16181a;
+      background: var(--gold);
+      border-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "last_beneficiary_save_v1";
+
+      const CHARACTERS = {
+        sebastian: {
+          id: "sebastian",
+          name: "Sebastian Whitmore",
+          role: "Estate Owner (73)",
+          unlockChapter: 1,
+          bio: "Wealthy collector overlooking the California desert. Generous, lonely since his wife's passing eight years ago, and proud of his European art collection."
+        },
+        arthur: {
+          id: "arthur",
+          name: "Arthur Bell",
+          role: "Closest Friend",
+          unlockChapter: 1,
+          bio: "Sebastian's longtime friend who warned him about strangers and suggested the online dating service—even pointing out Nicholas's profile."
+        },
+        nicholas: {
+          id: "nicholas",
+          name: "Nicholas Vale",
+          role: "Art Consultant",
+          unlockChapter: 1,
+          bio: "Charming young man met online. Claimed a wealthy European family wanted to transfer a lost wartime painting inheritance to Sebastian."
+        },
+        alexander: {
+          id: "alexander",
+          name: "Alexander Cross (Martin Hale)",
+          role: "Fake Attorney / Con Artist",
+          unlockChapter: 2,
+          bio: "Introduced himself as the European family's lawyer with official-looking seals. Actually Martin Hale, an experienced financial con artist."
+        },
+        peter: {
+          id: "peter",
+          name: "Peter Sloan",
+          role: "Former Military Cook",
+          unlockChapter: 2,
+          bio: "Recruited for the violent side of the scheme alongside his roommate, Richard Cole."
+        },
+        richard: {
+          id: "richard",
+          name: "Richard Cole",
+          role: "Bartender",
+          unlockChapter: 2,
+          bio: "Peter's roommate with a history of financial trouble. Later arrested in an unrelated burglary and offered information on the canyon."
+        },
+        edward: {
+          id: "edward",
+          name: "Edward Shaw",
+          role: "Disgraced Attorney",
+          unlockChapter: 2,
+          bio: "Once-respected lawyer whose credentials made the forged property and inheritance paperwork look legitimate."
+        },
+        thomas: {
+          id: "thomas",
+          name: "Thomas Greene",
+          role: "Financial Adviser",
+          unlockChapter: 3,
+          bio: "Managed Sebastian's investments for eleven years. Dismissed an odd bank charge as a routine fee before later warning Sebastian about the forgery."
+        },
+        laura: {
+          id: "laura",
+          name: "Detective Laura Bennett",
+          role: "Lead Investigator",
+          unlockChapter: 4,
+          bio: "Methodical detective assigned to Sebastian Whitmore's disappearance—and later, his murder."
+        }
+      };
+
+      const CLUES = {
+        painting: {
+          id: "painting",
+          title: "European Painting Collection",
+          art: "painting",
+          chapter: 1,
+          summary: "Sebastian's prized European paintings and the promise of lost grandfather works formed the bait for the entire scheme."
+        },
+        seal: {
+          id: "seal",
+          title: "Forged Inheritance Seal",
+          art: "seal",
+          chapter: 2,
+          summary: "Legal documents bearing impressive seals and signatures presented by 'Alexander Cross'—later exposed as complete forgeries."
+        },
+        bank: {
+          id: "bank",
+          title: "Suspicious Bank Statement",
+          art: "bank",
+          chapter: 3,
+          summary: "Shows an unauthorized payment to an unknown company nearly six months before Nicholas ever met Sebastian."
+        },
+        champagne: {
+          id: "champagne",
+          title: "Champagne Glasses (Dec. 5)",
+          art: "champagne",
+          chapter: 4,
+          summary: "Sebastian opened an expensive bottle for Nicholas on December 5. After a failed first attempt, he vanished the next evening."
+        },
+        thumbprint: {
+          id: "thumbprint",
+          title: "Notary Thumbprint",
+          art: "thumbprint",
+          chapter: 7,
+          summary: "A notary record carried Sebastian's supposed signature—but the thumbprint beside it belonged to Edward Shaw."
+        },
+        messages: {
+          id: "messages",
+          title: "Deleted Messages ('Project Heirloom')",
+          art: "messages",
+          chapter: 8,
+          summary: "Forensics recovered thousands of texts reading: 'Tonight. No more delays.' They repeatedly reference an unseen leader called 'The Beneficiary.'"
+        },
+        suv: {
+          id: "suv",
+          title: "Security Footage Vehicle",
+          art: "suv",
+          chapter: 10,
+          summary: "A neighbor's camera caught a vehicle matching Thomas Greene's entering the estate shortly before Sebastian vanished."
+        },
+        letter: {
+          id: "letter",
+          title: "Sebastian's Sealed Letter",
+          art: "letter",
+          chapter: 10,
+          summary: "Written two days before he vanished: 'If I disappear, do not trust the person who first tells you where to look.'"
+        },
+        phone: {
+          id: "phone",
+          title: "Telephone Records",
+          art: "phone",
+          chapter: 10,
+          summary: "The call giving Richard the burial location—and the anonymous border tip—did not come from Thomas. It came from Arthur Bell's house."
+        }
+      };
+
+      const CHAPTERS = [
+        {
+          id: 1,
+          title: "Chapter 1: The Man Who Had Everything",
+          subtitle: "California Desert Estate",
+          scene: "estate",
+          portrait: "sebastian",
+          paragraphs: [
+            "At seventy-three, Sebastian Whitmore lived in a modern estate overlooking the California desert, surrounded by European paintings, antiques, and sculptures. He owned three properties and luxury cars—yet he wanted companionship most of all.",
+            "His closest friend, Arthur Bell, warned him about strangers and even suggested an online dating service. Looking over Sebastian's shoulder, Arthur pointed to Nicholas Vale's profile: 'That one looks as if he knows something about pictures.'",
+            "Nicholas claimed to be an international art consultant and spun a captivating story: a wealthy European family believed Sebastian could inherit lost paintings connected to his grandfather. Sebastian had no idea the inheritance was entirely fictional."
+          ],
+          quote: "\"If someone wants to steal from me, they'll have to work very hard. I know exactly what I own.\"",
+          clues: ["painting"],
+          choice: {
+            prompt: "As Sebastian's closest friend listens, what detail stands out first?",
+            options: [
+              { id: "c1a", label: "Arthur specifically pointed out Nicholas's profile", response: "Good instinct—file that away in your notes. Right now, Arthur seems like a helpful friend." },
+              { id: "c1b", label: "The European inheritance story requires secrecy", response: "A classic lure: urgency, flattery, and private legal paperwork." }
+            ]
+          }
+        },
+        {
+          id: 2,
+          title: "Chapter 2: The Unexpected Guest",
+          subtitle: "Forged Seals & Hidden Conspirators",
+          scene: "estate",
+          portrait: "alexander",
+          paragraphs: [
+            "Three weeks later, Alexander Cross arrived—refined accent, leather briefcase, and documents stamped with official-looking seals. 'Potentially several million dollars,' he promised, asking Sebastian to keep everything confidential.",
+            "Alexander Cross was not a lawyer. His real name was Martin Hale, a career con artist working with Nicholas. Behind them waited Peter Sloan, a former military cook; Richard Cole, a bartender with debts; and Edward Shaw, a disgraced attorney who made the paperwork look real.",
+            "Their plan was simple: get Sebastian to sign over his assets, take his money, and disappear. Then Sebastian began asking questions."
+          ],
+          quote: "\"The family would prefer that we keep this confidential until the transfer is complete.\"",
+          clues: ["seal"],
+          choice: {
+            prompt: "Inspect the briefcase papers. What is the real trap?",
+            options: [
+              { id: "c2a", label: "The documents ask for broad power over his assets", response: "With Edward Shaw's legal background, the forged seals look convincing at a glance." },
+              { id: "c2b", label: "Secrecy keeps outsiders from checking the story", response: "Keeping Sebastian isolated gave Martin and Nicholas room to maneuver." }
+            ]
+          }
+        },
+        {
+          id: 3,
+          title: "Chapter 3: The First Warning",
+          subtitle: "Financial Office & Private Confrontation",
+          scene: "office",
+          portrait: "thomas",
+          paragraphs: [
+            "Sebastian noticed a bank statement showing a payment he did not remember approving. Thomas Greene, his financial adviser of eleven years, brushed it off as an administrative fee. Sebastian kept the statement.",
+            "Days later, an anonymous caller warned Sebastian to ask Nicholas about his real name. When Thomas reviewed the inheritance papers, he turned quiet and called back two hours later: 'Sebastian, these documents are fraudulent.'",
+            "Refusing to call the police out of embarrassment, Sebastian took Thomas's advice to hear Nicholas out privately. That decision would cost him his life."
+          ],
+          quote: "\"Then at least hear the boy's explanation first,\" said Thomas. \"Privately.\"",
+          clues: ["bank"],
+          choice: {
+            prompt: "Why did Sebastian keep the suspicious bank statement?",
+            options: [
+              { id: "c3a", label: "Something about the unknown company felt wrong", response: "Even when Thomas called it a fee, the date on that payment would matter later." },
+              { id: "c3b", label: "He hated being caught off guard by money errors", response: "Pride made him avoid the police—and pushed him toward a fatal private meeting." }
+            ]
+          }
+        },
+        {
+          id: 4,
+          title: "Chapter 4: The Disappearance",
+          subtitle: "December 5–6 • Detective Laura Bennett Takes the Case",
+          scene: "estate",
+          portrait: "laura",
+          paragraphs: [
+            "On December 5, Sebastian opened champagne for Nicholas. Outside, Peter and Richard waited to enter—until a neighbor noticed suspicious activity and alerted security. The intruders aborted.",
+            "The next evening, Nicholas returned and Sebastian let him in, believing they would settle the dispute. By morning, Sebastian had vanished. His car was gone, his phone was off, and the house was locked.",
+            "Arthur Bell reported him missing. 'I'd look in the canyons,' he said as he rose to leave. 'And ask about those inherited paintings.' Detective Laura Bennett noticed no cash had been withdrawn—yet someone had begun using Sebastian's identity."
+          ],
+          quote: "\"Sebastian wouldn't disappear without telling me,\" Arthur told police. \"I'd look in the canyons.\"",
+          clues: ["champagne"],
+          choice: {
+            prompt: "First step as Detective Laura Bennett?",
+            options: [
+              { id: "c4a", label: "Trace the active bank accounts & identity use", response: "Smart—within days, new accounts and massive transfers begin draining Sebastian's wealth." },
+              { id: "c4b", label: "Note Arthur's oddly specific mention of the canyons", response: "Interesting remark for a man who supposedly only heard from Sebastian casually." }
+            ]
+          }
+        },
+        {
+          id: 5,
+          title: "Chapter 5: The Million-Dollar Inheritance",
+          subtitle: "Identity Theft & a Misleading Tip",
+          scene: "office",
+          portrait: "nicholas",
+          paragraphs: [
+            "Within a week of the disappearance, more than $200,000 vanished from Sebastian's accounts. Someone had even tried to transfer ownership of his house using forged signatures.",
+            "Questioned by Detective Bennett, Nicholas looked devastated and claimed he had never seen the forged documents—yet he had no independent alibi for several hours on the night Sebastian vanished.",
+            "Then an anonymous tip arrived: a witness claimed to have seen men discussing taking Sebastian across the border. For a moment, the police wondered if this was a kidnapping for ransom."
+          ],
+          quote: "\"I thought he had gone away,\" Nicholas insisted. \"We had a disagreement, but I never imagined this.\"",
+          clues: [],
+          choice: {
+            prompt: "How do you weigh the anonymous border tip?",
+            options: [
+              { id: "c5a", label: "Keep investigating the financial trail anyway", response: "Money leaves harder proof than anonymous whispers." },
+              { id: "c5b", label: "Check Nicholas's missing hours on the night of Dec. 6", response: "His Los Angeles story has zero independent confirmation." }
+            ]
+          }
+        },
+        {
+          id: 6,
+          title: "Chapter 6: The Confession",
+          subtitle: "The Canyon Burial Site",
+          scene: "canyon",
+          portrait: "richard",
+          paragraphs: [
+            "Three weeks later, Richard Cole was arrested in an unrelated burglary and made a stunning claim: Sebastian was dead. At first detectives doubted him—until he described the house interior, the missing paintings, and where the car had been taken.",
+            "Richard said Nicholas arranged the scheme, Edward prepared the paperwork, and he and Peter were brought in for the violent part. 'I can tell you where they buried him,' he told Bennett.",
+            "Weeks of searching led investigators to human remains in a remote canyon. Dental records confirmed it was Sebastian Whitmore. The missing-person case became a murder investigation."
+          ],
+          quote: "\"I wasn't there for the burial,\" Richard said. \"I knew only the area I had been told about.\"",
+          clues: [],
+          choice: {
+            prompt: "Richard knows the canyon burial site without being there. What's your instinct?",
+            options: [
+              { id: "c6a", label: "Someone fed him that location deliberately", response: "Keep that question alive—it will become crucial later." },
+              { id: "c6b", label: "He's minimizing his role to cut a deal", response: "Likely both. Now you need hard physical proof connecting the conspirators." }
+            ]
+          }
+        },
+        {
+          id: 7,
+          title: "Chapter 7: The Lawyer's Secret",
+          subtitle: "Police Interrogation Room",
+          scene: "interrogation",
+          portrait: "edward",
+          paragraphs: [
+            "Detectives traced the property-transfer documents directly to Edward Shaw. One notary record carried Sebastian's supposed signature—yet the thumbprint beside it belonged to Edward.",
+            "He had even tried to sell Sebastian's paintings through an intermediary. Arrested, Edward claimed Nicholas deceived him, but records proved he kept processing documents knowing Sebastian was missing.",
+            "Still, Detective Bennett sensed the most dangerous person in the conspiracy had not yet been caught."
+          ],
+          quote: "\"He had helped make the fraud possible. Yet someone else was giving the orders.\"",
+          clues: ["thumbprint"],
+          choice: {
+            prompt: "Examine the notary record. What does Edward's thumbprint prove?",
+            options: [
+              { id: "c7a", label: "Edward knowingly falsified the transfer paperwork", response: "He wasn't an innocent lawyer—he actively helped seal the fraud." },
+              { id: "c7b", label: "The paintings were the true target all along", response: "Selling the art collection was the centerpiece of the whole operation." }
+            ]
+          }
+        },
+        {
+          id: 8,
+          title: "Chapter 8: The Phone That Changed Everything",
+          subtitle: "Project Heirloom",
+          scene: "interrogation",
+          portrait: "laura",
+          paragraphs: [
+            "Nicholas was captured living under an assumed identity, and Peter Sloan was arrested days later. Nicholas denied the murder, blaming Peter and Richard.",
+            "Forensics recovered thousands of deleted messages from his phone. The conspirators called their plan 'Project Heirloom.' One message sent right before Sebastian vanished read: 'Tonight. No more delays. Everything depends on this.'",
+            "Even more chilling: the messages showed Nicholas was not giving the final orders. Someone hidden from the chat was repeatedly called 'The Beneficiary.'"
+          ],
+          quote: "\"Tonight. No more delays. Everything depends on this.\"",
+          clues: ["messages"],
+          choice: {
+            prompt: "Who could 'The Beneficiary' be?",
+            options: [
+              { id: "c8a", label: "Someone who kept their name off the texts", response: "Smart enough to stay invisible while directing the group." },
+              { id: "c8b", label: "Someone with deep access to Sebastian's finances", response: "Time to pull the oldest bank records again." }
+            ]
+          }
+        },
+        {
+          id: 9,
+          title: "Chapter 9: The Wrong Suspect",
+          subtitle: "Six Months Before Nicholas",
+          scene: "office",
+          portrait: "thomas",
+          paragraphs: [
+            "Detective Bennett traced the first suspicious payment—almost six months before Nicholas ever met Sebastian. It had been authorized through an account connected to Thomas Greene, Sebastian's financial adviser.",
+            "Bank records showed Thomas had received payments from companies linked to Edward Shaw. By warning Sebastian about Nicholas and urging a private meeting, Thomas had cast himself as the hero while leading Sebastian into a trap.",
+            "Yet Bennett couldn't shake one question: if Thomas planned everything, why leave himself so visible in the records? Unless someone intended him to take the blame."
+          ],
+          quote: "\"Why had he allowed himself to become so visible in the financial records?\"",
+          clues: [],
+          choice: {
+            prompt: "Why would Thomas warn Sebastian about the forged inheritance?",
+            options: [
+              { id: "c9a", label: "To earn blind trust and push a private confrontation", response: "Playing the protector kept Sebastian away from the police." },
+              { id: "c9b", label: "Wait—maybe Thomas is a fall guy for someone bigger", response: "Hold onto that thought as you enter the final chapter." }
+            ]
+          }
+        },
+        {
+          id: 10,
+          title: "Chapter 10: The Last Beneficiary",
+          subtitle: "The Sealed Letter & The Final Twist",
+          scene: "estate",
+          portrait: "arthur",
+          paragraphs: [
+            "Arrested at his office, Thomas showed more concern for the missing paintings than for Sebastian. Neighboring security footage placed a vehicle matching his at the estate on the night of the disappearance. Six conspirators were now caught: Nicholas, Peter, Richard, Edward, Martin Hale, and Thomas Greene.",
+            "Then Sebastian's estate lawyer delivered a sealed letter written two days before he vanished: 'I suspect this is not the work of one man. If I disappear, do not trust the person who first tells you where to look.'",
+            "Bennett replayed Richard's confession and pulled the telephone records. The call giving Richard the burial location—and the anonymous border tip—had not come from Thomas's phone. It had come from Arthur Bell's house. Arthur had mentioned the canyons before anyone spoke of murder, knew about the secret inheritance, and pointed Sebastian straight to Nicholas's profile."
+          ],
+          quote: "\"How did Arthur know which profile to point to? And who inherited Sebastian's remaining estate?\"",
+          clues: ["suv", "letter", "phone"],
+          choice: {
+            prompt: "Everything has come into focus. Open Final Theory to close the case.",
+            options: [
+              { id: "c10a", label: "Inspect the telephone records & sealed letter", response: "Every thread leads back to the friend who was there all along." }
+            ]
+          }
+        }
+      ];
+
+      function renderRoomSvg(kind) {
+        const scenes = {
+          estate: `
+            <svg viewBox="0 0 600 260" aria-hidden="true">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1e2430"/>
+                  <stop offset="65%" stop-color="#3c342b"/>
+                  <stop offset="100%" stop-color="#6b4b32"/>
+                </linearGradient>
+              </defs>
+              <rect width="600" height="260" fill="url(#skyGrad)"/>
+              <circle cx="485" cy="70" r="32" fill="#e8c88c" opacity="0.88"/>
+              <path d="M0 190 Q120 120 260 175 T600 155 L600 260 L0 260 Z" fill="#2c241d"/>
+              <path d="M0 212 Q180 168 380 205 T600 185 L600 260 L0 260 Z" fill="#1d1a17"/>
+              <rect x="135" y="128" width="290" height="72" rx="4" fill="#22262b" stroke="#111" stroke-width="3"/>
+              <rect x="115" y="118" width="330" height="14" rx="2" fill="#3a332a"/>
+              <rect x="160" y="142" width="76" height="44" fill="#d9a45b" opacity="0.85"/>
+              <rect x="256" y="142" width="90" height="44" fill="#e7c68a" opacity="0.72"/>
+              <rect x="364" y="142" width="42" height="44" fill="#c79248" opacity="0.8"/>
+              <path d="M72 212 L72 152 M72 172 L58 172 L58 158 M72 166 L86 166 L86 150" stroke="#3f5446" stroke-width="8" stroke-linecap="round" fill="none"/>
+              <path d="M518 220 L518 168 M518 184 L506 184 L506 172 M518 180 L530 180 L530 165" stroke="#35483b" stroke-width="7" stroke-linecap="round" fill="none"/>
+            </svg>`,
+          canyon: `
+            <svg viewBox="0 0 600 260" aria-hidden="true">
+              <rect width="600" height="260" fill="#1c222b"/>
+              <circle cx="115" cy="64" r="24" fill="#e6d6b5" opacity="0.85"/>
+              <polygon points="0,260 0,92 160,128 245,212 365,112 600,82 600,260" fill="#3d2c22"/>
+              <polygon points="0,260 110,164 250,226 420,156 600,192 600,260" fill="#291e18"/>
+              <polygon points="210,260 285,198 345,260" fill="#191411"/>
+              <path d="M220 205 L245 205 M370 180 L398 180" stroke="#d9a45b" stroke-width="3" opacity="0.55"/>
+            </svg>`,
+          office: `
+            <svg viewBox="0 0 600 260" aria-hidden="true">
+              <rect width="600" height="260" fill="#1c2226"/>
+              <rect x="44" y="34" width="210" height="122" rx="6" fill="#28313a" stroke="#111" stroke-width="4"/>
+              <line x1="149" y1="34" x2="149" y2="156" stroke="#111" stroke-width="3"/>
+              <rect x="315" y="42" width="240" height="130" rx="6" fill="#2a241f" stroke="#5b462c" stroke-width="4"/>
+              <rect x="342" y="64" width="76" height="58" fill="#6c9a8b" opacity="0.45"/>
+              <rect x="438" y="64" width="90" height="58" fill="#d9a45b" opacity="0.45"/>
+              <rect x="120" y="176" width="360" height="60" rx="6" fill="#3a2d24" stroke="#111" stroke-width="4"/>
+              <rect x="240" y="164" width="70" height="14" rx="2" fill="#f2ece1"/>
+              <rect x="330" y="158" width="46" height="20" rx="3" fill="#2a3036"/>
+            </svg>`,
+          interrogation: `
+            <svg viewBox="0 0 600 260" aria-hidden="true">
+              <rect width="600" height="260" fill="#161b20"/>
+              <line x1="300" y1="0" x2="300" y2="54" stroke="#7d858c" stroke-width="4"/>
+              <polygon points="248,54 352,54 334,76 266,76" fill="#2d343b" stroke="#111" stroke-width="3"/>
+              <polygon points="266,76 334,76 470,260 130,260" fill="#e6cfa0" opacity="0.14"/>
+              <rect x="145" y="168" width="310" height="20" rx="4" fill="#383e45" stroke="#111" stroke-width="3"/>
+              <rect x="180" y="188" width="16" height="72" fill="#252a2f"/>
+              <rect x="404" y="188" width="16" height="72" fill="#252a2f"/>
+              <rect x="260" y="154" width="80" height="14" rx="2" fill="#f2ece1" opacity="0.88"/>
+            </svg>`
+        };
+        return scenes[kind] || scenes.estate;
+      }
+
+      function renderPortraitSvg(id) {
+        const cfg = {
+          sebastian: { bg: "#2c241d", hair: "#d8dbe0", skin: "#efc3a4", suit: "#4a3c31", tie: "#d9a45b", detail: "mustache" },
+          arthur: { bg: "#232a27", hair: "#9aa0a6", skin: "#ebc1a4", suit: "#3c4a42", tie: "#d9a45b", detail: "glasses" },
+          nicholas: { bg: "#1f2a36", hair: "#3d2b22", skin: "#f2cbb0", suit: "#2c3f54", tie: "#6c9a8b", detail: "smirk" },
+          alexander: { bg: "#2b2224", hair: "#2b2628", skin: "#e8be9e", suit: "#382f32", tie: "#b55046", detail: "stern" },
+          peter: { bg: "#262320", hair: "#4a433d", skin: "#e2b697", suit: "#3b352f", tie: "#6c757d", detail: "stern" },
+          richard: { bg: "#22252b", hair: "#5c432d", skin: "#edc4a5", suit: "#2f3847", tie: "#a85c48", detail: "smirk" },
+          edward: { bg: "#252129", hair: "#6b6870", skin: "#e9c1a6", suit: "#352e3c", tie: "#d9a45b", detail: "glasses" },
+          thomas: { bg: "#1f2926", hair: "#4e5154", skin: "#f0c7ab", suit: "#2a3b36", tie: "#c99a54", detail: "glasses" },
+          laura: { bg: "#202830", hair: "#4b3224", skin: "#f2c8ae", suit: "#6e5a44", tie: "#25303b", detail: "badge" }
+        }[id] || { bg: "#222", hair: "#555", skin: "#f0c8ad", suit: "#333", tie: "#d9a45b", detail: "" };
+
+        const extra =
+          cfg.detail === "mustache" ? `<path d="M86 56 Q100 50 114 56 Q106 61 100 58 Q94 61 86 56 Z" fill="#d8dbe0" stroke="#18120e" stroke-width="1.4"/>`
+          : cfg.detail === "glasses" ? `<rect x="82" y="42" width="15" height="10" rx="3" fill="rgba(255,255,255,0.12)" stroke="#d9a45b" stroke-width="2"/><rect x="103" y="42" width="15" height="10" rx="3" fill="rgba(255,255,255,0.12)" stroke="#d9a45b" stroke-width="2"/><line x1="97" y1="47" x2="103" y2="47" stroke="#d9a45b" stroke-width="2"/>`
+          : cfg.detail === "badge" ? `<polygon points="122,94 128,100 124,108 116,108 112,100" fill="#d9a45b" stroke="#16181a" stroke-width="1.5"/>`
+          : "";
+
+        return `
+          <svg viewBox="0 0 200 125" aria-hidden="true">
+            <rect width="200" height="125" fill="${cfg.bg}"/>
+            <path d="M50 125 Q58 76 100 76 Q142 76 150 125 Z" fill="${cfg.suit}" stroke="#121416" stroke-width="2.5"/>
+            <polygon points="100,78 93,96 100,115 107,96" fill="${cfg.tie}"/>
+            <rect x="91" y="62" width="18" height="18" rx="6" fill="${cfg.skin}" stroke="#121416" stroke-width="1.6"/>
+            <circle cx="100" cy="44" r="23" fill="${cfg.skin}" stroke="#121416" stroke-width="2.5"/>
+            <path d="M77 41 Q100 12 123 41 Q116 26 100 26 Q84 26 77 41 Z" fill="${cfg.hair}" stroke="#121416" stroke-width="1.6"/>
+            <circle cx="90" cy="47" r="2.7" fill="#16181a"/>
+            <circle cx="110" cy="47" r="2.7" fill="#16181a"/>
+            <path d="M93 57 Q100 ${cfg.detail === "smirk" ? "62" : "60"} 107 ${cfg.detail === "smirk" ? "55" : "57"}" fill="none" stroke="#16181a" stroke-width="2.2" stroke-linecap="round"/>
+            ${extra}
+          </svg>`;
+      }
+
+      function renderClueSvg(kind) {
+        const map = {
+          painting: `<svg viewBox="0 0 200 125"><rect width="200" height="125" fill="#1e2226"/><rect x="44" y="18" width="112" height="88" rx="4" fill="#d9a45b" stroke="#111" stroke-width="3"/><rect x="54" y="28" width="92" height="68" fill="#2c3e4c"/><path d="M54 78 Q86 48 112 72 T146 66 L146 96 L54 96 Z" fill="#6c9a8b"/><circle cx="122" cy="46" r="10" fill="#f0d39e"/></svg>`,
+          seal: `<svg viewBox="0 0 200 125"><rect width="200" height="125" fill="#1e2226"/><rect x="52" y="18" width="96" height="90" rx="4" fill="#f2ece1" stroke="#111" stroke-width="2.5"/><line x1="68" y1="38" x2="132" y2="38" stroke="#666" stroke-width="3"/><line x1="68" y1="52" x2="124" y2="52" stroke="#666" stroke-width="3"/><circle cx="100" cy="80" r="16" fill="#b5443a" stroke="#6e231c" stroke-width="3"/></svg>`,
+          bank: `<svg viewBox="0 0 200 125"><rect width="200" height="125" fill="#1b2226"/><rect x="42" y="20" width="116" height="86" rx="4" fill="#f2ece1" stroke="#111" stroke-width="2.5"/><text x="100" y="44" text-anchor="middle" fill="#222" font-size="11" font-weight="800">BANK STATEMENT</text><rect x="56" y="56" width="88" height="14" rx="2" fill="rgba(207,92,79,0.28)"/><text x="100" y="67" text-anchor="middle" fill="#9c2e22" font-size="10" font-weight="800">-$200,000+</text></svg>`,
+          champagne: `<svg viewBox="0 0 200 125"><rect width="200" height="125" fill="#1d2126"/><path d="M68 28 L86 28 L82 68 Q77 74 72 68 Z" fill="#e8c88c"/><line x1="77" y1="70" x2="77" y2="96" stroke="#dce2e6" stroke-width="3"/><line x1="64" y1="96" x2="90" y2="96" stroke="#dce2e6" stroke-width="3"/><path d="M114 28 L132 28 L128 68 Q123 74 118 68 Z" fill="#e8c88c"/><line x1="123" y1="70" x2="123" y2="96" stroke="#dce2e6" stroke-width="3"/><line x1="110" y1="96" x2="136" y2="96" stroke="#dce2e6" stroke-width="3"/></svg>`,
+          thumbprint: `<svg viewBox="0 0 200 125"><rect width="200" height="125" fill="#1d2226"/><rect x="46" y="18" width="108" height="90" rx="5" fill="#f2ece1" stroke="#111" stroke-width="2.5"/><ellipse cx="100" cy="64" rx="24" ry="30" fill="none" stroke="#2c3e4c" stroke-width="2.8"/><ellipse cx="100" cy="64" rx="16" ry="21" fill="none" stroke="#2c3e4c" stroke-width="2.5"/><ellipse cx="100" cy="64" rx="8" ry="12" fill="none" stroke="#cf5c4f" stroke-width="2.5"/></svg>`,
+          messages: `<svg viewBox="0 0 200 125"><rect width="200" height="125" fill="#171e24"/><rect x="64" y="14" width="72" height="98" rx="10" fill="#27313b" stroke="#6c9a8b" stroke-width="3"/><rect x="74" y="28" width="52" height="18" rx="5" fill="#d9a45b"/><text x="100" y="40" text-anchor="middle" fill="#14181c" font-size="8" font-weight="900">HEIRLOOM</text><rect x="74" y="54" width="52" height="18" rx="5" fill="#3c4b59"/><text x="100" y="66" text-anchor="middle" fill="#f2ece1" font-size="8" font-weight="800">TONIGHT.</text></svg>`,
+          suv: `<svg viewBox="0 0 200 125"><rect width="200" height="125" fill="#161b20"/><rect x="34" y="52" width="132" height="36" rx="8" fill="#3d4954" stroke="#111" stroke-width="3"/><polygon points="56,52 72,32 134,32 152,52" fill="#2a333b" stroke="#111" stroke-width="3"/><circle cx="66" cy="90" r="13" fill="#14171a" stroke="#777" stroke-width="3"/><circle cx="134" cy="90" r="13" fill="#14171a" stroke="#777" stroke-width="3"/></svg>`,
+          letter: `<svg viewBox="0 0 200 125"><rect width="200" height="125" fill="#1f2124"/><rect x="36" y="26" width="128" height="74" rx="5" fill="#f2ece1" stroke="#111" stroke-width="3"/><path d="M36 26 L100 68 L164 26" fill="none" stroke="#9e8f75" stroke-width="2.5"/><circle cx="100" cy="64" r="12" fill="#b5443a"/></svg>`,
+          phone: `<svg viewBox="0 0 200 125"><rect width="200" height="125" fill="#1b2224"/><rect x="44" y="20" width="112" height="86" rx="4" fill="#f2ece1" stroke="#111" stroke-width="2.5"/><text x="100" y="48" text-anchor="middle" fill="#222" font-size="10" font-weight="900">CALL RECORD</text><rect x="56" y="60" width="88" height="20" rx="3" fill="rgba(207,92,79,0.24)"/><text x="100" y="74" text-anchor="middle" fill="#9c2e22" font-size="9" font-weight="900">SOURCE: BELL</text></svg>`
+        };
+        return map[kind] || map.painting;
+      }
+
+      const state = {
+        screen: "start", // start | play
+        tab: "story", // story | people | notes | theory
+        chapterIdx: 0,
+        maxChapter: 1,
+        muted: false,
+        toast: "",
+        discovered: [],
+        choices: {},
+        notes: "",
+        theory: { mastermind: "arthur", motive: "inherit", clue: "phone" },
+        verdict: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (typeof p.notes === "string") state.notes = p.notes;
+          if (Array.isArray(p.discovered)) state.discovered = p.discovered;
+          if (typeof p.maxChapter === "number") state.maxChapter = Math.max(1, Math.min(10, p.maxChapter));
+          if (p.choices && typeof p.choices === "object") state.choices = p.choices;
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            notes: state.notes,
+            discovered: state.discovered,
+            maxChapter: state.maxChapter,
+            choices: state.choices
+          }));
+        } catch (e) {}
+      }
+
+      const SFX = (() => {
+        let ctx = null;
+        function ensure() {
+          if (state.muted) return null;
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            if (!ctx) ctx = new AC();
+            if (ctx.state === "suspended") ctx.resume().catch(() => {});
+            return ctx;
+          } catch (e) { return null; }
+        }
+        function tone(freq, dur, type = "sine", delay = 0) {
+          const c = ensure();
+          if (!c) return;
+          try {
+            const now = c.currentTime + delay;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + dur);
+          } catch (e) {}
+        }
+        return {
+          tap: () => tone(480, 0.06, "triangle"),
+          clue: () => { tone(659, 0.09, "sine", 0); tone(880, 0.14, "sine", 0.08); },
+          ok: () => { tone(523, 0.16, "triangle", 0); tone(659, 0.16, "triangle", 0.13); tone(784, 0.34, "triangle", 0.26); },
+          no: () => { tone(220, 0.24, "sawtooth", 0); tone(165, 0.34, "sawtooth", 0.2); }
+        };
+      })();
+
+      function showToast(msg) {
+        state.toast = msg;
+        render();
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { state.toast = ""; render(); }, 2500);
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function render() {
+        const root = document.getElementById("app");
+        const ch = CHAPTERS[state.chapterIdx] || CHAPTERS[0];
+        const pct = Math.round((state.maxChapter / CHAPTERS.length) * 100);
+
+        let bodyHtml = "";
+        if (state.screen === "start") {
+          bodyHtml = `
+            <section class="start-shell">
+              <h1 class="start-title">The Last Beneficiary</h1>
+              <div class="scene-frame">${renderRoomSvg("estate")}</div>
+              <button type="button" class="btn btn-primary" data-action="start-game">Start</button>
+            </section>
+          `;
+        } else if (state.tab === "story") {
+          const pickedId = state.choices[ch.id];
+          const pickedOpt = ch.choice.options.find((o) => o.id === pickedId);
+          bodyHtml = `
+            <div class="chapter-stepper">
+              ${CHAPTERS.map((c, idx) => {
+                const unlocked = c.id <= state.maxChapter;
+                const cls = idx === state.chapterIdx ? "active" : unlocked ? "done" : "locked";
+                return `<button class="step-chip ${cls}" ${unlocked ? `data-action="go-chapter" data-idx="${idx}"` : "disabled"}>Ch. ${c.id}</button>`;
+              }).join("")}
+            </div>
+            <section class="card">
+              <div class="pill">${ch.subtitle}</div>
+              <h2 style="margin-top:8px;">${ch.title}</h2>
+              <div class="scene-frame" style="margin-top:10px;">${renderRoomSvg(ch.scene)}</div>
+              <div style="display:flex;gap:12px;align-items:center;margin-top:12px;">
+                <div style="width:86px;flex-shrink:0;"><div class="art-box">${renderPortraitSvg(ch.portrait)}</div></div>
+                <div>
+                  <strong style="font-size:0.95rem;">${CHARACTERS[ch.portrait].name}</strong>
+                  <div class="muted" style="font-size:0.8rem;">${CHARACTERS[ch.portrait].role}</div>
+                </div>
+              </div>
+              ${ch.paragraphs.map((p) => `<p class="story-copy">${p}</p>`).join("")}
+              <div class="quote-box">${ch.quote}</div>
+
+              ${ch.clues.length ? `
+                <div class="hotspot-bar">
+                  ${ch.clues.map((cid) => {
+                    const clue = CLUES[cid];
+                    const found = state.discovered.includes(cid);
+                    return `<button class="hotspot-btn ${found ? "found" : ""}" data-action="collect-clue" data-clue="${cid}">${found ? "✓" : "🔎"} ${clue.title}</button>`;
+                  }).join("")}
+                </div>` : ""}
+
+              <div class="choice-card">
+                <strong style="font-size:0.9rem;color:#f0cfa0;">${ch.choice.prompt}</strong>
+                ${ch.choice.options.map((opt) => `
+                  <button class="choice-btn ${pickedId === opt.id ? "picked" : ""}" data-action="pick-choice" data-ch="${ch.id}" data-opt="${opt.id}">${opt.label}</button>
+                `).join("")}
+                ${pickedOpt ? `<p class="muted" style="font-size:0.86rem;color:#c6f0d3;">${pickedOpt.response}</p>` : ""}
+              </div>
+
+              <div class="btn-row">
+                ${state.chapterIdx > 0 ? `<button class="btn" data-action="prev-chapter">← Previous</button>` : ""}
+                ${state.chapterIdx < CHAPTERS.length - 1
+                  ? `<button class="btn btn-primary" data-action="next-chapter">Next Chapter →</button>`
+                  : `<button class="btn btn-danger" data-action="tab" data-tab="theory">Open Final Theory →</button>`}
+              </div>
+            </section>
+          `;
+        } else if (state.tab === "people") {
+          const unlockedPeople = Object.values(CHARACTERS).filter((p) => p.unlockChapter <= state.maxChapter);
+          bodyHtml = `
+            <section class="card">
+              <div class="pill">Case Dossier</div>
+              <h2 style="margin-top:8px;">People You've Met (${unlockedPeople.length}/${Object.keys(CHARACTERS).length})</h2>
+              <p class="muted">Profiles unlock as you read through the chapters so nothing is spoiled early.</p>
+              <div class="grid-2" style="margin-top:12px;">
+                ${unlockedPeople.map((p) => `
+                  <div class="tile">
+                    <div class="art-box">${renderPortraitSvg(p.id)}</div>
+                    <strong>${p.name}</strong>
+                    <span class="tag warn" style="width:fit-content;">${p.role}</span>
+                    <p class="muted" style="font-size:0.82rem;">${p.bio}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          `;
+        } else if (state.tab === "notes") {
+          const visibleClues = Object.values(CLUES).filter((c) => c.chapter <= state.maxChapter);
+          bodyHtml = `
+            <section class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2>Detective's Notebook</h2>
+                <span class="tag ok" id="save-badge">Auto-saved</span>
+              </div>
+              <p class="muted" style="margin-bottom:10px;">Keep track of suspicious dates, names, and theories as the story unfolds.</p>
+              <div class="field">
+                <label for="notes-input">Freeform Case Notes</label>
+                <textarea id="notes-input" class="notes-textarea" placeholder="Write down your thoughts as Detective Laura Bennett...">${escapeHtml(state.notes)}</textarea>
+              </div>
+            </section>
+            <section class="card">
+              <h3>Clues Unlocked (${state.discovered.length} collected)</h3>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+                ${visibleClues.map((c) => {
+                  const found = state.discovered.includes(c.id);
+                  return `
+                    <div class="clue-row ${found ? "found" : ""}">
+                      <div class="clue-head">
+                        <div class="clue-thumb"><div class="art-box">${renderClueSvg(c.art)}</div></div>
+                        <div style="flex:1;min-width:0;">
+                          <strong>${c.title}</strong>
+                          <div class="tag-row" style="margin-top:4px;">
+                            <span class="tag">Ch. ${c.chapter}</span>
+                            <span class="tag ${found ? "ok" : "warn"}">${found ? "Collected" : "Tap in Story"}</span>
+                          </div>
+                          <p class="muted" style="font-size:0.81rem;margin-top:5px;">${found ? c.summary : "Inspect this clue inside Chapter " + c.chapter + "."}</p>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </section>
+          `;
+        } else {
+          const unlockedTheory = state.maxChapter >= 10;
+          const v = state.verdict;
+          bodyHtml = `
+            <section class="card">
+              <div class="pill">Final Theory</div>
+              <h2 style="margin-top:8px;">Who Is The Last Beneficiary?</h2>
+              ${!unlockedTheory ? `
+                <p class="muted" style="margin-top:8px;">Reach <strong>Chapter 10: The Last Beneficiary</strong> to unlock the final confrontation and protect yourself from spoilers.</p>
+                <div class="btn-row">
+                  <button class="btn btn-primary" data-action="tab" data-tab="story">Return to Story</button>
+                </div>
+              ` : `
+                <p class="muted" style="margin-bottom:12px;">Six conspirators were arrested—yet the sealed letter and telephone records point to one final name.</p>
+                <div class="grid-2">
+                  <div class="field">
+                    <label>Who truly orchestrated the cover-up?</label>
+                    <select id="th-mastermind">
+                      ${Object.values(CHARACTERS).filter((c) => c.id !== "sebastian" && c.id !== "laura").map((c) => `
+                        <option value="${c.id}" ${state.theory.mastermind === c.id ? "selected" : ""}>${c.name}</option>
+                      `).join("")}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Key evidence exposing the caller</label>
+                    <select id="th-clue">
+                      <option value="phone" ${state.theory.clue === "phone" ? "selected" : ""}>Telephone Records (call from Arthur's house)</option>
+                      <option value="suv" ${state.theory.clue === "suv" ? "selected" : ""}>Security Footage Vehicle</option>
+                      <option value="seal" ${state.theory.clue === "seal" ? "selected" : ""}>Forged Inheritance Seal</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-danger" data-action="submit-theory">Submit Final Theory</button>
+                </div>
+                ${v ? `
+                  <div class="card" style="margin-top:14px;border-color:${v.correct ? "var(--ok)" : "var(--danger)"};background:var(--bg-soft);">
+                    <h3>${v.correct ? "Case Closed — Truth Uncovered!" : "Not Quite — Re-read the Sealed Letter"}</h3>
+                    <p class="story-copy" style="font-size:0.9rem;">
+                      ${v.correct
+                        ? "You cracked it. The call giving Richard the burial site—and the anonymous border tip—came from <strong>Arthur Bell's</strong> house. Sebastian's oldest friend had led him straight to Nicholas, mentioned the canyons before anyone spoke of murder, and stood to profit as the last beneficiary."
+                        : "Check the telephone records in Chapter 10 and Sebastian's warning: <em>do not trust the person who first tells you where to look.</em>"}
+                    </p>
+                  </div>
+                ` : ""}
+              `}
+            </section>
+          `;
+        }
+
+        const navHtml = state.screen === "play" ? `
+          <nav class="bottom-nav" aria-label="Navigation">
+            <button class="nav-btn ${state.tab === "story" ? "active" : ""}" data-action="tab" data-tab="story">Story</button>
+            <button class="nav-btn ${state.tab === "people" ? "active" : ""}" data-action="tab" data-tab="people">People</button>
+            <button class="nav-btn ${state.tab === "notes" ? "active" : ""}" data-action="tab" data-tab="notes">Notes</button>
+            <button class="nav-btn ${state.tab === "theory" ? "active" : ""}" data-action="tab" data-tab="theory">Final Theory</button>
+          </nav>` : "";
+
+        root.innerHTML = `
+          <header class="topbar">
+            <div class="topbar-row">
+              <div class="brand" data-action="back-start">
+                <div class="brand-badge">LB</div>
+                <div>
+                  <div class="brand-title">The Last Beneficiary</div>
+                  <div class="brand-sub">${state.screen === "play" ? `Chapter ${ch.id} of 10` : "Psychological Murder Mystery"}</div>
+                </div>
+              </div>
+              <button class="icon-btn" data-action="toggle-mute">${state.muted ? "Muted" : "Sound"}</button>
+            </div>
+            ${state.screen === "play" ? `
+              <div class="progress-wrap">
+                <div class="progress-meta"><span>${ch.title}</span><span>${pct}%</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+              </div>` : ""}
+          </header>
+          <main class="main">${bodyHtml}</main>
+          ${navHtml}
+          ${state.toast ? `<div class="toast">${state.toast}</div>` : ""}
+        `;
+      }
+
+      document.addEventListener("input", (ev) => {
+        if (ev.target && ev.target.id === "notes-input") {
+          state.notes = ev.target.value;
+          saveState();
+          const b = document.getElementById("save-badge");
+          if (b) b.textContent = "Saved";
+        }
+      });
+
+      document.addEventListener("click", (ev) => {
+        const el = ev.target.closest("[data-action]");
+        if (!el) return;
+        const action = el.dataset.action;
+
+        if (action === "toggle-mute") { state.muted = !state.muted; render(); return; }
+        SFX.tap();
+
+        if (action === "start-game") {
+          state.screen = "play";
+          state.tab = "story";
+          state.chapterIdx = 0;
+          SFX.clue();
+          render();
+          return;
+        }
+        if (action === "back-start") { state.screen = "start"; render(); return; }
+        if (action === "tab") { state.tab = el.dataset.tab; render(); return; }
+
+        if (action === "go-chapter") {
+          const idx = Number(el.dataset.idx) || 0;
+          state.chapterIdx = idx;
+          render();
+          return;
+        }
+        if (action === "prev-chapter") {
+          state.chapterIdx = Math.max(0, state.chapterIdx - 1);
+          render();
+          return;
+        }
+        if (action === "next-chapter") {
+          const next = Math.min(CHAPTERS.length - 1, state.chapterIdx + 1);
+          state.chapterIdx = next;
+          state.maxChapter = Math.max(state.maxChapter, CHAPTERS[next].id);
+          saveState();
+          SFX.clue();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        if (action === "collect-clue") {
+          const cid = el.dataset.clue;
+          if (!CLUES[cid]) return;
+          if (!state.discovered.includes(cid)) {
+            state.discovered.push(cid);
+            saveState();
+            SFX.clue();
+            showToast(`Clue added: ${CLUES[cid].title}`);
+          } else {
+            showToast(CLUES[cid].summary);
+          }
+          render();
+          return;
+        }
+
+        if (action === "pick-choice") {
+          state.choices[Number(el.dataset.ch)] = el.dataset.opt;
+          saveState();
+          render();
+          return;
+        }
+
+        if (action === "submit-theory") {
+          const mm = document.getElementById("th-mastermind")?.value || state.theory.mastermind;
+          const cl = document.getElementById("th-clue")?.value || state.theory.clue;
+          state.theory = { ...state.theory, mastermind: mm, clue: cl };
+          const correct = mm === "arthur" && cl === "phone";
+          state.verdict = { correct };
+          if (correct) SFX.ok();
+          else SFX.no();
+          render();
+        }
+      });
+
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
